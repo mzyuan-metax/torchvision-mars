@@ -1,0 +1,5 @@
+pytest
+pytest-mock
+expecttest
+av
+scipy<=1.11.4
