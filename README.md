@@ -1,7 +1,5 @@
 # torchvision-mars
 
-[中文版](README_CN.md)
-
 ## 1. 概述
 
 **torchvision** is the computer-vision library of PyTorch: popular datasets,
@@ -19,7 +17,7 @@ GPUs.
 
 | 上游版本 | 分支 | 状态 | 要点 |
 |---|---|---|---|
-| 0.25.0 | `main` / `0.25.0` | ✅ 真卡验证 | 零源码改动；三扩展产物（`_C` / `image` / `video_reader`）；功能测试 73/73 |
+| 0.25.0 | `0.25.0` | ✅ 真卡验证 | 零源码改动；三扩展产物（`_C` / `image` / `video_reader`）；功能测试 73/73 |
 
 ## 2. 特性
 
