@@ -1,0 +1,13 @@
+# torchvision-mars 本项目新增运行/测试依赖（精确版本，单一事实源）
+# 上游依赖清单保留原位（requirements.txt 根目录 / setup.py）。
+# 安装（离线真卡机）：bash mars/scripts/install_deps.sh
+#
+# 说明：
+# - torch 为 Mars 版（平台 wheel，不在 PyPI；版本口径见 AGENTS.md §1）
+# - pillow / numpy 同时是构建探测依赖（setup.py 图像库探测）
+# - av（pyav）为 torchvision.io.VideoReader 运行依赖（容器解封装）
+# - pytest 仅上游测试套件可跑面使用（可选）
+
+pillow==11.3.0
+numpy==2.2.6
+av==15.1.0

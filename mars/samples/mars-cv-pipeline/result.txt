@@ -1,0 +1,7 @@
+torch=2.13.1+torch2.13.1-hpcc3.10.2.6 torchvision=0.25.0+mars3.10.2.6torch2.13
+device=cuda
+[1] decode_jpeg(cuda/hcjpeg): shape=(3, 224, 224) dtype=torch.uint8
+[2] transforms resize+normalize: shape=(1, 3, 224, 224)
+[3] resnet18 fwd: shape=(1, 1000) finite=True
+[4] nms keep=[0, 2] roi_align out=(1, 3, 7, 7) finite=True
+DEMO OK

@@ -81,25 +81,55 @@ pip install --no-index --find-links <wheels-dir> av   # 可选：VideoReader 需
 CUDA_VISIBLE_DEVICES=0 python test_torchvision_mars.py
 ```
 
-验证项与判过标准（Mars X201 实测 10/10 通过）：
+验证项与判过标准（Mars GPU 真卡实测；2026-12-24 功能测试闭环 **8 套件 73 项
+全过**，一键复现 `bash mars/tests/run_all.sh`）：
 
 | 项目 | 判过标准 | 实测 |
 |---|---|---|
-| ops.nms CUDA vs CPU | 结果完全一致 | PASS |
+| ops.nms / batched_nms CUDA vs CPU | 结果完全一致 | PASS（keep=[0,2,4] / [0,2,3,4]） |
 | roi_align 前向 CUDA vs CPU | max\|diff\| < 1e-4 | 8.9e-8 |
 | roi_align 反向 CUDA vs CPU | 梯度有限且 < 1e-3 | 1.5e-8 |
-| ps_roi_align / ps_roi_pool 前向 | 形状正确、数值有限 | PASS |
-| deform_conv2d 前向 | 形状正确、数值有限 | PASS |
-| transforms.resize CUDA vs CPU | max\|diff\| < 1e-5 | 0 |
+| roi_pool / ps_roi_align / ps_roi_pool 前向 | CUDA vs CPU < 1e-4 | 0 |
+| deform_conv2d 前向 / 反向 | 相对差 < 1e-3 / 梯度有限 | rel=1.7e-7 / PASS |
+| transforms v1/v2（resize/rotate/pad/normalize/颜色/equalize/invert） | GPU vs CPU < 1e-5 | ≤3e-8（多数 0） |
 | io.decode_jpeg CPU(libjpeg) vs PIL | max\|diff\| ≤ 8 | 0 |
-| io.decode_jpeg GPU(nvjpeg) vs PIL | mean ≤ 3 且 p99 ≤ 16 | mean=2.26 p99=9 |
-| VideoReader 视频解码 | 帧形状 (3,240,320)、有限 | PASS |
-| resnet18 前向（GPU） | 输出 (N,1000)、有限 | PASS |
+| io.decode_jpeg GPU(nvjpeg/hcjpeg) vs PIL | mean ≤ 3 且 p99 ≤ 16 | mean=2.26 p99=9 max=11 |
+| decode_png / webp(lossless) / gif vs PIL | 无损逐位 / mean≤1 / mean≤2 | 0 / 0 / 0 |
+| encode_png 回环 / encode_jpeg 回环 | 逐位 / mean≤3 | 0 / mean=1.0 |
+| VideoReader（150 帧 720p） | 形状/有限/帧数 + vs ffmpeg rawvideo mean≤1 | mean=0.40 max=3 |
+| read_video / read_video_timestamps / write_video（弃用路径） | 可用即过 | PASS |
+| 模型库（resnet18/mobilenet_v2/vgg11/efficientnet_b0/densenet121） | GPU 前向形状/有限 | PASS |
+| resnet18 GPU vs CPU | allclose(rtol/atol=1e-2)（fp32 归约序差） | maxdiff=2.5e-3 |
+| resnet18 训练步反向 / feature_extraction | 梯度有限 / 节点提取 | PASS |
+| datasets（ImageFolder/DatasetFolder/FakeData 合成）+ utils | len/getitem/类映射/工具语义 | PASS |
+| API 面（7 模块族枚举 + 纯 torch 确定性对拍） | 枚举计数 + box_convert/box_iou/损失函数 | PASS（443 接口） |
 
 **nvjpeg 判过说明**：hcjpeg 的 YUV→RGB 转换在极端值像素（合成梯度角部）与 libjpeg
 有局部数值差异（4:4:4 合成图实测 max ~92、均值 ~2.1），自然图像不受影响；
 测试图用平滑低频图案、按均值/分位数判过，不用 max。色度上采样滤波器
 （hcjpeg 快速上采样 vs libjpeg fancy 滤波）在 4:2:0 高频色度上也有局部差异，同因。
+
+**hcjpeg 最小尺寸边界（KI-TV-01）**：GPU 解码要求两维 ≥48px（安全阈值）；
+任一维 ≤40px 区间 hcjpeg 报错 `ret=4096` 并返回垃圾输出（CPU libjpeg 路径
+不受影响）。测试以 32x32 表征该边界行为（`test_image.py`）。
+
+### 测试覆盖明细（§5A 四态）
+
+- 清单：`mars/reports/ops-coverage.md`（算子三扩展面 26/29 = 89.7%）、
+  `mars/reports/api-coverage.md`（函数 API 7 族 441/443 = 99.5%）。
+- 复现入口：`mars/tests/run_all.sh`（一键；HPCC_PATH 自动 export、GPU 锁排队、
+  PYTHONSAFEPATH 防源码遮蔽；相对路径 `$HERE/../..` 自检仓库根）。
+- 不支持项（原因具体）：decode_avif / decode_heic（上游需外部包
+  `torchvision-extra-decoders`，wheel 不内置）；GPU 视频解码（不在栈范围，
+  视频为 CPU libavcodec 软解）。
+- 已知问题：`mars/docs/KNOWN-ISSUES.md`（KI-TV-01…07）。
+
+### 审计记录
+
+| 日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理 |
+|---|---|---|---|---|---|
+| 2026-12-24 | 全树红线审计（推送前） | 本仓 main/0.25.0 树 | 首跑 FAIL → 修复后 **AUDIT PASS** | 唯一命中：README 编译代码块 `CUCC_TARGETS=htcore1000`（架构编号 README 禁、AGENTS/构建脚本可——§0.6）= **真命中**；其余六检查项零命中（禁串仅自然词误报已过滤） | 已从 README.md/README_CN.md 移除该行（QUICK_START/AGENTS 保留）；复跑 AUDIT PASS |
+| 2026-12-24 | commit message 文本审计 | 本轮全部提交信息 | 见提交记录（Conventional、无版本号/厂商标识/型号） | 零命中 | — |
 
 ## 已知边界
 

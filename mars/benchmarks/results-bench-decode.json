@@ -1,0 +1,43 @@
+{
+  "device": "Mars GPU",
+  "torch": "2.13.1+torch2.13.1-hpcc3.10.2.6",
+  "torchvision": "0.25.0+mars3.10.2.6torch2.13",
+  "reps": 5,
+  "jpeg_decode": [
+    {
+      "size": "224x224",
+      "cpu_libjpeg_ms": 0.217,
+      "cpu_mps": 231.7,
+      "cuda_hcjpeg_ms": 1.919,
+      "cuda_mps": 26.1
+    },
+    {
+      "size": "512x512",
+      "cpu_libjpeg_ms": 1.261,
+      "cpu_mps": 208.0,
+      "cuda_hcjpeg_ms": 1.841,
+      "cuda_mps": 142.4
+    },
+    {
+      "size": "1024x1024",
+      "cpu_libjpeg_ms": 4.285,
+      "cpu_mps": 244.7,
+      "cuda_hcjpeg_ms": 2.71,
+      "cuda_mps": 387.0
+    },
+    {
+      "size": "1080x1920",
+      "cpu_libjpeg_ms": 8.298,
+      "cpu_mps": 249.9,
+      "cuda_hcjpeg_ms": 3.637,
+      "cuda_mps": 570.2
+    }
+  ],
+  "video_decode": [
+    {
+      "source": "1280x720 mpeg4 5s@30fps (150 frames)",
+      "total_s": 0.13,
+      "fps": 1152.5
+    }
+  ]
+}
