@@ -130,6 +130,7 @@ CUDA_VISIBLE_DEVICES=0 python test_torchvision_mars.py
 |---|---|---|---|---|---|
 | 2026-12-24 | 全树红线审计（推送前） | 本仓 main/0.25.0 树 | 首跑 FAIL → 修复后 **AUDIT PASS** | 唯一命中：README 编译代码块 `CUCC_TARGETS=htcore1000`（架构编号 README 禁、AGENTS/构建脚本可——§0.6）= **真命中**；其余六检查项零命中（禁串仅自然词误报已过滤） | 已从 README.md/README_CN.md 移除该行（QUICK_START/AGENTS 保留）；复跑 AUDIT PASS |
 | 2026-12-24 | commit message 文本审计 | 本轮全部提交信息 | 见提交记录（Conventional、无版本号/厂商标识/型号） | 零命中 | — |
+| 2027-01-01 | 全树红线审计（README 规范化推送前） | docs/readme-standardize 分支树（README.md 英文重写 + README_CN.md 双语免责声明/验证引用） | **AUDIT PASS** | 六检查项零命中（禁串仅自然词误报已过滤） | 审计后提交推送 |
 
 ## 已知边界
 

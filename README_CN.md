@@ -90,6 +90,9 @@ pip install --no-index --find-links <wheels-dir> av   # 可选：VideoReader 需
 CUDA_VISIBLE_DEVICES=1 bash mars/tests/run_all.sh
 ```
 
+逐项判过标准与实测数据：[AGENTS.md](AGENTS.md)；详细验证用法：
+[mars/QUICK_START.md](mars/QUICK_START.md)。
+
 ## 7. 运行（Demo）
 
 ```python
@@ -128,6 +131,8 @@ Demo 案例（GPU 解码→transforms→resnet18 前向→nms 后处理端到端
 [Releases](../../releases) 页。许可：BSD-3-Clause（上游 LICENSE，上游引用
 bibtex 见 [CITATION.cff](CITATION.cff)）。
 
-## 免责声明
+## Disclaimer / 免责声明
 
 本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
+
+The code in this repository is adapted from upstream open-source projects for research and testing only. Users shall bear all risks including system exceptions, GPU hardware damage, data loss, etc. The maintainers are not liable for any damages. By using this code, you agree to this disclaimer. Contact: labelnet@foxmail.com.
